@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threat Analyst Crew - AI Security Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .bulletin-output {
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-6">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                🛡️ Threat Analyst Crew
+            </h1>
+            <p class="text-gray-600 text-lg">
+                AI-Powered Cyber Threat Analysis & Security Bulletin Generator
+            </p>
+            <p class="text-sm text-gray-500 mt-2">
+                Powered by CrewAI × Groq AI × Google Search
+            </p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-6">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+                📝 Enter Threat Topic
+            </h2>
+            
+            <div class="mb-4">
+                <label for="threatInput" class="block text-sm font-medium text-gray-700 mb-2">
+                    Describe the cyber threat you want to analyze:
+                </label>
+                <input 
+                    type="text" 
+                    id="threatInput" 
+                    placeholder="e.g., Analyze the recent Log4Shell vulnerability exploitation"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+                <p class="text-sm text-gray-500 mt-2">
+                    Examples: "Akira Ransomware attack", "MOVEit Transfer CVE-2023-34362", "LockBit 3.0 campaign"
+                </p>
+            </div>
+
+            <button 
+                id="generateBtn"
+                onclick="generateReport()"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 shadow-md hover:shadow-lg"
+            >
+                🚀 Generate Security Bulletin
+            </button>
+        </div>
+
+        <!-- Loading Section -->
+        <div id="loadingSection" class="hidden bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-lg mb-6">
+            <div class="flex items-center">
+                <div class="loading-spinner mr-4"></div>
+                <div>
+                    <h3 class="text-lg font-semibold text-yellow-800 mb-1">
+                        ⏳ Analysis in Progress...
+                    </h3>
+                    <p class="text-yellow-700 text-sm">
+                        Our AI agents are working on your threat analysis. This may take 1-3 minutes.
+                    </p>
+                    <p class="text-yellow-600 text-xs mt-2">
+                        Threat Researcher → Vulnerability Analyst → Security Report Writer
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Section -->
+        <div id="errorSection" class="hidden bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mb-6">
+            <h3 class="text-lg font-semibold text-red-800 mb-2">
+                ❌ Error Occurred
+            </h3>
+            <p id="errorMessage" class="text-red-700 text-sm"></p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden bg-white rounded-lg shadow-lg p-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold text-gray-800">
+                    📊 Security Bulletin
+                </h2>
+                <button 
+                    onclick="copyToClipboard()"
+                    class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 text-sm"
+                >
+                    📋 Copy to Clipboard
+                </button>
+            </div>
+            
+            <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
+                <pre id="bulletinOutput" class="bulletin-output text-sm text-gray-800"></pre>
+            </div>
+
+            <div class="mt-6 flex gap-4">
+                <button 
+                    onclick="downloadBulletin()"
+                    class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
+                >
+                    💾 Download as TXT
+                </button>
+                <button 
+                    onclick="resetForm()"
+                    class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
+                >
+                    🔄 New Analysis
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 text-center text-gray-600 text-sm">
+            <p>CrewAI Threat Analyst × Educational Project</p>
+            <p class="mt-1">Using FREE APIs: Groq AI + Serper Search</p>
+        </div>
+    </div>
+
+    <script>
+        let currentBulletin = '';
+
+        async function generateReport() {
+            const threatInput = document.getElementById('threatInput').value.trim();
+            
+            if (!threatInput) {
+                alert('Please enter a threat topic to analyze');
+                return;
+            }
+
+            // Hide previous results and errors
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('errorSection').classList.add('hidden');
+            
+            // Show loading
+            document.getElementById('loadingSection').classList.remove('hidden');
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('generateBtn').textContent = '⏳ Analyzing...';
+
+            try {
+                const response = await fetch('http://localhost:5000/run_crew', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        threat_topic: threatInput
+                    })
+                });
+
+                const data = await response.json();
+
+                // Hide loading
+                document.getElementById('loadingSection').classList.add('hidden');
+
+                if (data.success) {
+                    // Show results
+                    currentBulletin = data.bulletin;
+                    document.getElementById('bulletinOutput').textContent = currentBulletin;
+                    document.getElementById('resultsSection').classList.remove('hidden');
+                } else {
+                    // Show error
+                    document.getElementById('errorMessage').textContent = data.error || 'An unknown error occurred';
+                    document.getElementById('errorSection').classList.remove('hidden');
+                }
+            } catch (error) {
+                // Hide loading
+                document.getElementById('loadingSection').classList.add('hidden');
+                
+                // Show error
+                document.getElementById('errorMessage').textContent = 
+                    'Failed to connect to the server. Make sure Flask is running on http://localhost:5000';
+                document.getElementById('errorSection').classList.remove('hidden');
+            } finally {
+                // Re-enable button
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('generateBtn').textContent = '🚀 Generate Security Bulletin';
+            }
+        }
+
+        function copyToClipboard() {
+            navigator.clipboard.writeText(currentBulletin).then(() => {
+                alert('✅ Security bulletin copied to clipboard!');
+            }).catch(err => {
+                alert('Failed to copy to clipboard');
+            });
+        }
+
+        function downloadBulletin() {
+            const element = document.createElement('a');
+            const file = new Blob([currentBulletin], {type: 'text/plain'});
+            element.href = URL.createObjectURL(file);
+            element.download = 'security_bulletin.txt';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        function resetForm() {
+            document.getElementById('threatInput').value = '';
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('errorSection').classList.add('hidden');
+            document.getElementById('threatInput').focus();
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('threatInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                generateReport();
+            }
+        });
+    </script>
+</body>
+</html>
+

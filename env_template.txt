@@ -1,0 +1,18 @@
+# Copy this file to .env and add your actual API keys
+# Command: cp env_template.txt .env
+
+# OpenAI API Configuration (for crewai_assignment.py)
+OPENAI_API_KEY=your-openai-api-key-here
+
+# Google Gemini API Configuration (for threat_analyst_crew.py)
+# Get your API key from: https://makersuite.google.com/app/apikey
+GEMINI_API_KEY=your-gemini-api-key-here
+
+# Serper API Configuration (for Google Search Tool)
+# Get free API key from: https://serper.dev/
+SERPER_API_KEY=your-serper-api-key-here
+
+# Optional settings:
+# OPENAI_MODEL=gpt-3.5-turbo
+# OPENAI_TEMPERATURE=0.7
+
